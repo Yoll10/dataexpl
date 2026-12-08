@@ -34,6 +34,7 @@ plot(tab$Age, tab$Current_semester,
      ylab = "Current_semester",
      pch = 19, cex = 0.5)
 abline(modele$coef[1], modele$coef[2], col = "red", lwd=2)
+legend("topleft", legend=paste("R² =", round(summary(modele)$r.squared*100,1),"%"),bty="n", text.col="red")
 
 #résidus
 head(modele$residuals)
@@ -49,4 +50,6 @@ plot(modele$fitted.values, restd,
      ylab = "Résidus standardisés")
 abline(h = 2, col = "red", lwd = 2)
 abline(h = -2, col = "red", lwd = 2)
+
+cat("Points atypiques (|restd|>2) :", round(mean(abs(restd)>2)*100,1), "% \n")
 
