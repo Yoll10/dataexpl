@@ -1,17 +1,17 @@
-# 1. Chargement des données
-df = read.csv("Student_Depression_Dataset.csv", header = T)
+#### Chargement des données
+data = read.csv("Student_Depression_Dataset.csv", header = T)
 quali = c("Depression", "Gender", "Family_background", "Relationship_status", 
           "Marital_status", "Living_style", "friend_circle", "Health_condition", 
           "Home_division")
 
-# 2. Bilan global des 36 couples (test du Chi-2 et seuil à 5%)
+#### Bilan global des 36 couples (test du Chi-2 et seuil à 5%)
 noms_36 = c()
 chi2_36 = c()
 seuil_36 = c()
 
 for (i in 1:(length(quali) - 1)) {
   for (j in (i + 1):length(quali)) {
-    tab = table(df[, quali[i]], df[, quali[j]])
+    tab = table(data[, quali[i]], data[, quali[j]])
     res = chisq.test(tab)
     seuil = qchisq(0.95, res$parameter)
     
@@ -23,7 +23,7 @@ for (i in 1:(length(quali) - 1)) {
   }
 }
 
-# Graphique des 36 couples : Chi-2 observé vs Seuil critique (TP2)
+#### Graphique des 36 couples : Chi-2 observé vs Seuil critique (TP2)
 rapport = chi2_36 / seuil_36
 
 barplot(rapport, 
@@ -50,55 +50,49 @@ for (nom in retenus) {
   cat("Barre", k, ":", noms_36[k], "| Chi2 =", chi2_36[k], "| Seuil =", seuil_36[k], "\n")
 }
 
-# Graphique récapitulatif des 5 liens retenus (Chi-2)
-chi2_5 = c(2952.51, 711.85, 312.06, 47.29, 0.22)
-barplot(chi2_5, 
-        names.arg = c("Dep-Health", "Gen-Living", "Dep-Relat", "Dep-Friend", "Dep-Gender"),
-        main = "Comparaison des valeurs du Chi-2 des 5 liens", 
-        col = "blue")
 
-# 3. Analyse détaillée des 5 liens retenus (étapes exactes du TP4)
+### Analyse des 5 liens retenus 
 var1 = c("Depression", "Depression", "Depression", "Depression", "Gender")
 var2 = c("Health_condition", "Relationship_status", "friend_circle", "Gender", "Living_style")
 
 for (i in 1:5) {
   titre = paste(var1[i], "-", var2[i])
-  cat("\n===", titre, "===\n")
+  cat("\n",titre,"\n")
   
-  data = table(df[, var1[i]], df[, var2[i]])
+  data2 = table(data[, var1[i]], data[, var2[i]])
   if (i == 3) {
-    rownames(data) = c("No", "Yes")
-    colnames(data) = c("Without friends", "With friends")
+    rownames(data2) = c("No", "Yes")
+    colnames(data2) = c("Without friends", "With friends")
   }
-  print(addmargins(data)) # effectifs marginaux
-  print(prop.table(data)) # fréquences
+  print(addmargins(data2)) # effectifs marginaux
+  print(prop.table(data2)) # fréquences
   
   # Profils lignes
-  Lin = prop.table(data, 1)
-  LinMoy = colSums(data) / sum(data)
+  Lin = prop.table(data2, 1)
+  LinMoy = colSums(data2) / sum(data2)
   A = rbind(Lin, LinMoy)
   print(A)
   mosaicplot(A, main = paste(titre))
   
   # Profils colonnes
-  Col = prop.table(data, 2)
-  ColMoy = rowSums(data) / sum(data)
+  Col = prop.table(data2, 2)
+  ColMoy = rowSums(data2) / sum(data2)
   B = cbind(Col, ColMoy)
   print(B)
   mosaicplot(t(B), main = paste(titre))
   
   # Test du Chi-2, seuil et fiabilité
-  res = chisq.test(data)
+  res = chisq.test(data2)
   print(res$statistic)                # chi-2 calculé
   print(res$parameter)                # ddl
   print(qchisq(0.95, res$parameter))  # seuil à 5%
   print(res$expected)                 # effectifs théoriques (tous >= 5 -> fiable)
   
-  frequence = res$expected / sum(data)
+  frequence = res$expected / sum(data2)
   print(frequence)                    # fréquences théoriques
 }
 
-# 4. Conclusions des 5 tests (Chi-2 vs Seuil à 5%)
+### Conclusions des 5 tests (Chi-2 vs Seuil à 5%)
 # Depression - Health_condition    : Chi2 = 2952.51 > 7.81 (liées, fiable)
 # Depression - Relationship_status : Chi2 = 312.06  > 5.99 (liées, fiable)
 # Depression - friend_circle       : Chi2 = 47.29   > 3.84 (liées, fiable)
